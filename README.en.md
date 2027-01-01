@@ -27,7 +27,11 @@ HOLM Family Card shows family members from their **`person`** entities. For each
 
 *Screenshot in French — the card follows the language of your Home Assistant profile.*
 
-### 🆕 What's new in 1.1.1
+### 🆕 What's new in 1.2.0
+
+- 🏘️ **Several homes** ([#1](https://github.com/kaaribou/holm-family-card/issues/1)): an adult child has their own flat? Give them their own home zones and untick **Lives here**: at their place they are “At home”; at your place they are **“Visiting”** and no longer counted “at home”. See [Several homes](#several-homes).
+
+### What's new in 1.1.1
 
 - 🔒 **Security**: person names, zone names, the address from the location sensor, the picture, the distance unit, the title and entity ids are now escaped before being displayed, in the card and in the editor. A value containing `<` or `"` is shown as is and can no longer run code. Each person's `color` is validated too.
 
@@ -77,7 +81,7 @@ persons:
 | `persons` | List of people (**required**) | — |
 | `stale_hours` | After this delay (hours), the GPS location is considered too old | `3` |
 | `show_address` | Show the address when the person is out | `true` |
-| `home_zones` | Extra zone names considered “at home” | — |
+| `home_zones` | Extra zones considered “at home” for everyone (zone name or `zone.xxx` entity) | — |
 | `show_frame` | Show the card frame | `true` |
 
 Each person accepts:
@@ -88,9 +92,39 @@ Each person accepts:
 | `name` | Displayed name |
 | `color` | Ring colour (otherwise a palette colour): `#e05a8a`, `rgb(…)`, `hsl(…)`, `var(--my-variable)` or a colour name; any other value is ignored |
 | `wifi` | The phone's Wi-Fi (router) trackers |
+| `home_zones` | This person's own home zones (name or `zone.xxx` entity), see [Several homes](#several-homes) |
+| `resident` | `false` if the person doesn't live in this house (“Visiting” when they're there); `true` by default |
 | `battery`, `address`, `distance`, `direction` | Sensors to use if automatic detection doesn't find them |
 
 Zones less than 250 m from the Home zone are also considered “at home”.
+
+## Several homes
+
+Not everyone lives under the same roof: an adult child has their own flat, a grandparent visits often… Two optional settings per person (in the editor: **This person's own home zones** and **Lives here**):
+
+```yaml
+persons:
+  - entity: person.emma
+  - entity: person.alex
+  - entity: person.lucas
+    home_zones: [zone.lucas_flat]   # their own place
+    resident: false                 # doesn't live in this house
+  - entity: person.julie
+    resident: false
+```
+
+![Several homes](docs/images/famille-visite-en.png)
+
+| Element | What it means |
+|---|---|
+| **At home** (green text, house badge) | The person is at their home: in this house for a resident, or in one of **their** `home_zones` (Lucas in his flat). |
+| A zone name (Alex: “Appartement de Lucas”) | Another member at that place: the zone is only “home” for Lucas. |
+| **Visiting** (purple text, `mdi:home-account` badge) | A person with `resident: false` is in **this** house (Home zone, global `home_zones` or Wi-Fi). Their ring keeps their colour. |
+| **x at home** (green dot) | Only residents who are in this house. |
+| **x visiting** (purple dot) | Visitors who are here; only shown when there is at least one. |
+| **x out** (turquoise dot) | Everyone else, including a person at home in their own place. |
+
+Without these settings, the card behaves exactly as before.
 
 ## FAQ
 

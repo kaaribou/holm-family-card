@@ -25,7 +25,11 @@ HOLM Family Card affiche les membres de la famille à partir de leurs entités *
 ![La famille](docs/images/famille.png)
 
 
-### 🆕 Nouveautés de la 1.1.1
+### 🆕 Nouveautés de la 1.2.0
+
+- 🏘️ **Plusieurs foyers** ([#1](https://github.com/kaaribou/holm-family-card/issues/1)) : un enfant adulte a son propre appartement ? Donnez-lui ses zones « chez soi » et décochez **Habite ici** : chez lui, il est « À la maison » ; chez vous, il est **« En visite »** et n'est plus compté « à la maison ». Voir [Plusieurs foyers](#plusieurs-foyers).
+
+### Nouveautés de la 1.1.1
 
 - 🔒 **Sécurité** : les noms des personnes, des zones, l'adresse du capteur de localisation, la photo, l'unité de distance, le titre et les entités sont maintenant échappés avant l'affichage, dans la carte comme dans l'éditeur. Une valeur contenant `<` ou `"` s'affiche telle quelle et ne peut plus exécuter de code. La couleur `color` de chaque personne est aussi vérifiée.
 
@@ -75,7 +79,7 @@ persons:
 | `persons` | Liste des personnes (**obligatoire**) | — |
 | `stale_hours` | Au-delà de ce délai (heures), la position GPS est considérée comme trop ancienne | `3` |
 | `show_address` | Afficher l'adresse quand la personne est dehors | `true` |
-| `home_zones` | Noms de zones supplémentaires considérées comme « à la maison » | — |
+| `home_zones` | Zones supplémentaires considérées comme « à la maison » pour tout le monde (nom de zone ou entité `zone.xxx`) | — |
 | `show_frame` | Afficher le cadre de la carte | `true` |
 
 Chaque personne accepte :
@@ -86,9 +90,39 @@ Chaque personne accepte :
 | `name` | Nom affiché |
 | `color` | Couleur de l'anneau (sinon une couleur de la palette) : `#e05a8a`, `rgb(…)`, `hsl(…)`, `var(--ma-variable)` ou un nom de couleur ; une autre valeur est ignorée |
 | `wifi` | Traqueurs Wi-Fi (routeur) du téléphone |
+| `home_zones` | Zones « chez soi » propres à cette personne (nom ou entité `zone.xxx`), voir [Plusieurs foyers](#plusieurs-foyers) |
+| `resident` | `false` si la personne n'habite pas cette maison (« En visite » quand elle y est) ; `true` par défaut |
 | `battery`, `address`, `distance`, `direction` | Capteurs à utiliser si la détection automatique ne les trouve pas |
 
 Les zones situées à moins de 250 m de la zone Maison sont aussi considérées comme « à la maison ».
+
+## Plusieurs foyers
+
+Tout le monde n'habite pas forcément sous le même toit : un enfant adulte a son appartement, un grand-parent passe souvent… Deux réglages facultatifs par personne (dans l'éditeur : **Zones « chez soi » de cette personne** et **Habite ici**) :
+
+```yaml
+persons:
+  - entity: person.emma
+  - entity: person.alex
+  - entity: person.lucas
+    home_zones: [zone.appartement_de_lucas]   # son logement à lui
+    resident: false                           # n'habite pas cette maison
+  - entity: person.julie
+    resident: false
+```
+
+![Plusieurs foyers](docs/images/famille-visite.png)
+
+| Élément | Ce qu'il indique |
+|---|---|
+| **À la maison** (texte vert, badge maison) | La personne est chez elle : dans cette maison pour un habitant, ou dans l'une de **ses** zones `home_zones` (Lucas dans son appartement). |
+| Nom d'une zone (Alex : « Appartement de Lucas ») | Un autre membre dans ce logement : la zone n'est « chez soi » que pour Lucas. |
+| **En visite** (texte violet, badge `mdi:home-account`) | Une personne avec `resident: false` se trouve dans **cette** maison (zone Maison, zones `home_zones` générales ou Wi-Fi). Son anneau garde sa couleur. |
+| **x à la maison** (pastille verte) | Seulement les habitants présents dans cette maison. |
+| **x en visite** (pastille violette) | Les visiteurs présents ; n'apparaît que s'il y en a au moins un. |
+| **x dehors** (pastille turquoise) | Tous les autres, y compris une personne chez elle dans son propre logement. |
+
+Sans ces réglages, la carte se comporte exactement comme avant.
 
 ## FAQ
 
